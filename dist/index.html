@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeCity Studio — Repository intelligence</title>
+<meta name="description" content="Transform public GitHub repositories into interactive 3D cities and explore code architecture, complexity and dependencies.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="CodeCity Studio"><span class="logo"><i></i><i></i><i></i><i></i></span><span>codecity<span class="brand-accent">.</span><small>STUDIO</small></span></a>
+  <nav aria-label="Workspace"><button class="nav active" data-tab="city">City explorer</button><button class="nav" data-tab="insights">Insights</button><button class="nav" data-tab="files">Files</button></nav>
+  <div class="header-end"><button class="quiet" id="helpBtn"><span class="circle-help">?</span> Guide</button><button class="outline" id="exportBtn"><span>⇩</span> Export report</button></div>
+</header>
+<main>
+  <section class="work-header">
+    <div><div class="overline"><span class="live-dot"></span> REPOSITORY WORKSPACE</div><h1>Explore your codebase<span class="brand-accent">.</span></h1><p>See the structure, hotspots and connections hiding in your source code.</p></div>
+    <form id="repoForm"><label for="repoUrl">PUBLIC GITHUB REPOSITORY</label><div class="urlbox"><span class="git-icon">⌘</span><input id="repoUrl" placeholder="https://github.com/owner/repository" autocomplete="off" spellcheck="false"><button class="primary" type="submit" id="analyzeBtn">Analyze repo</button></div><div class="form-foot"><button type="button" id="demoBtn" class="link">Try example repository</button><span id="loadStatus" role="status"></span></div></form>
+  </section>
+  <div class="repo-bar"><div class="repo-name"><span class="repo-mark">◇</span><div><b id="repoName">orbit-labs / orbit-notes</b><div id="repoDesc">Interactive example · fictional full-stack TypeScript app</div></div></div><div class="repo-meta"><span class="pill" id="repoMode">DEMO DATA</span><span class="branch"><span>⑂</span> <span id="branchName">main</span></span><span id="coverage">—</span></div></div>
+  <section class="kpis" id="kpis" aria-label="Repository metrics"></section>
+  <section class="workspace" id="cityView">
+    <aside class="panel sidebar">
+      <div class="panel-head"><h2>Explorer</h2><span class="tag" id="folderCount">—</span></div>
+      <div class="searchbox"><span>⌕</span><input id="search" placeholder="Find a file or folder" aria-label="Search files"><kbd>/</kbd></div>
+      <div class="side-section"><div class="section-label">COLOR BY</div><div id="metrics" class="metric-select">
+          <button data-metric="complexity" class="selected"><i class="dot purple"></i><span>Complexity</span><span class="check">✓</span></button>
+          <button data-metric="size"><i class="dot blue"></i><span>Lines of code</span><span class="check">✓</span></button>
+          <button data-metric="language"><i class="dot green"></i><span>Language</span><span class="check">✓</span></button>
+          <button data-metric="coupling"><i class="dot orange"></i><span>Coupling</span><span class="check">✓</span></button>
+      </div></div>
+      <div class="side-section"><div class="section-label row-between">FILTERS <button class="link" id="resetFilters">Reset</button></div><label class="filter-label">Language<select id="languageFilter"><option value="">All languages</option></select></label><label class="switch-row"><span>Hotspots only</span><input type="checkbox" id="hotspotFilter"><span class="switch"></span></label><label class="switch-row"><span>Dependency roads</span><input type="checkbox" id="edgeToggle" checked><span class="switch"></span></label></div>
+      <div class="side-section tree-section"><div class="section-label row-between">DIRECTORIES <span id="visibleCount" class="muted"></span></div><div id="tree"></div></div>
+    </aside>
+    <section class="panel city-panel">
+      <div class="city-header"><div><h2>Architecture city</h2><p>Building height = lines of code</p></div><div class="view-toggle"><button id="isoBtn" class="selected" title="Isometric view">◈ 3D</button><button id="topBtn" title="Top-down view">▦ Map</button></div></div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="cityCanvas" role="img" aria-label="Interactive three-dimensional repository city. Select a building or choose a file in Explorer."></canvas>
+        <div class="city-label"><span class="live-dot"></span><span id="cityLabel">—</span></div>
+        <div class="city-controls"><button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button><button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button><button id="rotateBtn" title="Rotate city" aria-label="Rotate city">↻</button><button id="resetView" title="Reset camera" aria-label="Reset camera">⌂</button></div>
+        <div id="tooltip" class="tooltip" hidden></div>
+        <div class="compass"><span>N</span><i>▲</i></div>
+        <div class="canvas-hint">Drag to orbit · Scroll to zoom · Click a building</div>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="city-footer"><span><i class="tiny-square"></i> Buildings represent analyzed files</span><span>Districts represent directories</span><span id="edgeCount">—</span></div>
+    </section>
+    <aside class="panel inspector">
+      <div class="panel-head"><h2>Inspector</h2><span class="tag" id="selectedTag">FILE</span></div>
+      <div id="inspectorBody"></div>
+    </aside>
+  </section>
+  <section id="insightsView" class="page-view" hidden></section>
+  <section id="filesView" class="page-view" hidden></section>
+  <footer><span>CodeCity Studio <span class="muted">·</span> <a class="link" href="downloads/codecity-studio-source.zip" download>Download source project</a></span><span>Source analysis is heuristic. <button class="link" id="methodBtn">Methodology & limitations</button></span></footer>
+</main>
+<dialog id="guide"><form method="dialog"><button class="close" aria-label="Close dialog">×</button></form><div class="overline">DOCUMENTATION</div><h2>How to read the city</h2><p>Explore a public GitHub repository as a spatial model of its analyzed source files.</p><div class="guide-grid"><div><b>Building height</b><p>Non-blank source lines (including comments). Taller buildings contain more code.</p></div><div><b>Complexity color</b><p>Heuristic branch points (if, loops, boolean operators, case, catches) + 1. Not formal cyclomatic complexity.</p></div><div><b>Districts</b><p>Files are grouped by parent directory. Directory positions are a visual layout, not geographic coordinates.</p></div><div><b>Dependency roads</b><p>Resolved local imports, requires and supported HTML asset references connect analyzed files. External packages, aliases and unsupported syntax may be missing.</p></div></div><h3>Live repository analysis</h3><p>Public GitHub URLs only. CodeCity loads the default branch tree, chooses up to 30 supported source files under 100 KB and reads them using GitHub's public REST API. It never executes code. GitHub rate limits may interrupt requests; partial results are clearly labelled. Private repositories and authentication are not supported. The example repository is fictional.</p><h3>Analyze responsibly</h3><p>Complexity, size and coupling are investigation signals, not definitive evidence of bugs or code quality. Exported reports include a coverage summary.</p></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
